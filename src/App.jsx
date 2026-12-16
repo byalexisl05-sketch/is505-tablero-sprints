@@ -127,7 +127,7 @@ function App() {
 
   if (!data) return (
     <main className="loading">
-      <h1>TodoMatic</h1>
+      <h1>TodoMatic CI/CD Activo</h1>
       {busy && <p role="status">Cargando el tablero…</p>}
       <Failure error={error} reload={reload} />
     </main>
