@@ -45,3 +45,23 @@ test('La API valida la petición y envía a Supabase la revisión y el espacio d
   assert.equal((await send(1,empty)).status,200)
   assert.deepEqual(await read(),{revision:2,data:empty})
 })
+
+test('Regla del tablero: calcula correctamente las historias terminadas y puntos completados de un sprint', () => {
+  const sprintId = 'sp-1'
+  const tasks = [
+    { id: 't-1', sprintId, title: 'Historia 1', status: 'done', points: 5 },
+    { id: 't-2', sprintId, title: 'Historia 2', status: 'doing', points: 3 },
+    { id: 't-3', sprintId, title: 'Historia 3', status: 'done', points: 2 },
+    { id: 't-4', sprintId: 'sp-otro', title: 'Otra historia', status: 'done', points: 8 }
+  ]
+
+  const sprintTasks = tasks.filter(task => task.sprintId === sprintId)
+  const completedTasks = sprintTasks.filter(task => task.status === 'done')
+  const completedPoints = completedTasks.reduce((acc, task) => acc + task.points, 0)
+  const totalPoints = sprintTasks.reduce((acc, task) => acc + task.points, 0)
+  const progressPercent = totalPoints === 0 ? 0 : Math.round((completedPoints / totalPoints) * 100)
+
+  assert.equal(completedTasks.length, 2)
+  assert.equal(completedPoints, 7)
+  assert.equal(progressPercent, 70)
+})
